@@ -535,7 +535,7 @@ final class RadioAudioEngine: ObservableObject {
 
     private func handleAudioInterruption(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
-              let typeRaw = userInfo[AVAudioSession.interruptionTypeKey] as? UInt,
+              let typeRaw = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: typeRaw) else {
             return
         }
@@ -569,7 +569,7 @@ final class RadioAudioEngine: ObservableObject {
 
     private func handleRouteChange(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
-              let reasonRaw = userInfo[AVAudioSession.routeChangeReasonKey] as? UInt,
+              let reasonRaw = userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt,
               let reason = AVAudioSession.RouteChangeReason(rawValue: reasonRaw) else {
             return
         }
