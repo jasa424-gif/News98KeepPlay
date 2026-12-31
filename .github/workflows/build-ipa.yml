@@ -1,0 +1,59 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches:
+      - main
+      - 'build/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    name: Build News98KeepPlay.ipa on macOS
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned iOS app (Release)
+        run: |
+          xcodebuild clean build \
+            -project News98KeepPlay.xcodeproj \
+            -scheme News98KeepPlay \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package Payload into News98KeepPlay.ipa
+        run: |
+          rm -rf Payload News98KeepPlay.ipa
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/News98KeepPlay.app Payload/
+          zip -qry News98KeepPlay.ipa Payload
+          ls -lh News98KeepPlay.ipa
+
+      - name: Upload IPA to Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: News98KeepPlay-IPA
+          path: News98KeepPlay.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA to Latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" News98KeepPlay.ipa \
+            --title "九八不斷播 News98KeepPlay $TAG" \
+            --notes "適用於 Sideloadly / AltStore 安裝的 iOS 安裝檔（News98KeepPlay.ipa）。下載下方 News98KeepPlay.ipa 後拖入 Sideloadly 即可安裝到 iPhone。"
